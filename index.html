@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Laranja: Classifique os Vinhos</title>
+    
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 1000px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #8B4513; /* Tom de barro/argila */
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .quiz-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .drag-items-container {
+            flex: 1 1 100%; 
+            background-color: #e0e0e0;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            min-height: 100px;
+            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-wrap: wrap; 
+            gap: 10px;
+            align-content: flex-start; 
+        }
+        
+        /* Ajuste dos containers de drop */
+        .drop-targets-container {
+            display: flex;
+            flex: 1 1 100%;
+            gap: 20px;
+        }
+
+        .drop-target {
+            flex: 1;
+            background-color: #f0f8ff; /* Azul claro para Branco */
+            border: 3px dashed #ccc;
+            border-radius: 8px;
+            padding: 15px;
+            min-height: 300px;
+            text-align: center;
+            transition: border-color 0.3s;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-content: flex-start;
+        }
+
+        .orange-target {
+            background-color: #fff0db; /* Creme/Laranja claro para Laranja */
+        }
+
+        .drop-target h2 {
+            margin-top: 0;
+            color: #8B4513;
+        }
+
+        /* Estilo para o item arrastável (o card) */
+        .drag-item {
+            background-color: #ffffff;
+            border: 1px solid #ccc;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: grab;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.3s;
+            flex: 0 0 calc(50% - 10px); 
+        }
+
+        .drag-item:hover {
+            background-color: #ffe0b2; 
+        }
+
+        /* Feedback de arrastar */
+        .drop-target.hover {
+            border-color: #ff9800; 
+            background-color: #fffaf0;
+        }
+
+        /* Botões e Feedback */
+        .controls {
+            flex: 1 1 100%;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            margin: 5px;
+        }
+
+        #check-button {
+            background-color: #ff9800; 
+            color: white;
+        }
+
+        #check-button:hover {
+            background-color: #e68900;
+        }
+
+        #reset-button {
+            background-color: #666;
+            color: white;
+        }
+
+        #reset-button:hover {
+            background-color: #555;
+        }
+
+        .feedback-message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 6px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* Estilos de responsividade */
+        @media (max-width: 768px) {
+            .drop-targets-container {
+                flex-direction: column;
+            }
+            .drag-items-container {
+                flex: 1 1 100%;
+            }
+            .drag-item {
+                 flex: 0 0 100%; 
+            }
+        }
+    </style>
+    </head>
+<body>
+
+    <div class="container">
+        <h1>🍷 Desafio Enológico: Classifique os Vinhos</h1>
+        <p class="subtitle">Arraste as características para a categoria de vinho correta. Prepare-se para o Jogo Ancestral!</p>
+
+        <div class="quiz-area">
+            
+            <div class="drag-items-container" id="drag-items-container">
+                <h2>Características para Classificar</h2>
+                </div>
+
+            <div class="drop-targets-container">
+                <div class="drop-target" id="vinho-branco" data-target="Branco">
+                    <h2>Vinho Branco ⚪</h2>
+                    <p>(Fermentação *apenas* do mosto)</p>
+                </div>
+                
+                <div class="drop-target orange-target" id="vinho-laranja" data-target="Laranja">
+                    <h2>Vinho Laranja 🟠</h2>
+                    <p>(Uvas brancas COM cascas e Maceração estendida)</p>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button id="check-button">VERIFICAR RESULTADO</button>
+                <div id="feedback" class="feedback-message"></div>
+                <button id="reset-button" style="display: none;">REINICIAR DESAFIO</button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Dados do Quiz (TOTAL DE 14 CARTÕES)
+        const questions = [
+            // Características do Vinho Branco
+            { text: "Uvas brancas prensadas, fermentação APENAS do mosto", answer: "Branco" },
+            { text: "Maceração: Não realizada", answer: "Branco" },
+            { text: "Taninos: Baixos ou ausentes", answer: "Branco" },
+            { text: "Cor: Clara, cristalina", answer: "Branco" },
+            { text: "Textura: Leve e fluida", answer: "Branco" },
+            { text: "Processo de vinificação é rápido", answer: "Branco" },
+
+            // Características do Vinho Laranja
+            { text: "Maceração: Sim, longa e essencial", answer: "Laranja" },
+            { text: "Taninos: Presentes e estruturantes", answer: "Laranja" },
+            { text: "Cor: Âmbar intenso, cobre brilhante", answer: "Laranja" },
+            { text: "Textura: Estruturada e envolvente", answer: "Laranja" },
+            { text: "Uvas brancas COM cascas", answer: "Laranja" },
+            { text: "Fermentação espontânea em Qvevri (Geórgia)", answer: "Laranja" }, 
+            
+            // Novos cartões de Foco Ancestral
+            { text: "Utiliza Ânforas de Argila (3000 a.C.) - Foco no Egito Antigo", answer: "Laranja" },
+            { text: "Técnica reconhecida como Patrimônio Imaterial da UNESCO (Geórgia)", answer: "Laranja" }
+        ];
+
+        const dragContainer = document.getElementById('drag-items-container');
+        const dropTargets = document.querySelectorAll('.drop-target');
+        const checkButton = document.getElementById('check-button');
+        const resetButton = document.getElementById('reset-button');
+        const feedbackElement = document.getElementById('feedback');
+
+        let score = 0;
+        const totalQuestions = questions.length;
+
+        // 1. Inicializa o Jogo
+        function initializeGame() {
+            dragContainer.innerHTML = '<h2>Características para Classificar</h2>';
+            feedbackElement.style.display = 'none';
+            resetButton.style.display = 'none';
+            checkButton.style.display = 'block';
+            score = 0;
+
+            // Limpa os targets e reseta a cor de fundo se necessário
+            dropTargets.forEach(target => {
+                target.querySelectorAll('.drag-item').forEach(item => dragContainer.appendChild(item));
+            });
+
+            // Cria os itens arrastáveis (embaralhados)
+            questions.sort(() => Math.random() - 0.5).forEach((q, index) => {
+                const item = document.createElement('div');
+                item.classList.add('drag-item');
+                item.setAttribute('draggable', true);
+                item.setAttribute('data-answer', q.answer);
+                item.setAttribute('data-id', index);
+                item.textContent = q.text;
+                dragContainer.appendChild(item);
+
+                // Adiciona listeners de drag
+                item.addEventListener('dragstart', dragStart);
+            });
+
+            // Adiciona listeners de drop aos targets
+            dropTargets.forEach(target => {
+                target.addEventListener('dragover', dragOver);
+                target.addEventListener('dragenter', dragEnter);
+                target.addEventListener('dragleave', dragLeave);
+                target.addEventListener('drop', dragDrop);
+            });
+
+            checkButton.addEventListener('click', checkResults);
+            resetButton.addEventListener('click', initializeGame);
+        }
+
+        // Funções de Arrastar e Soltar (Drag and Drop)
+        function dragStart(e) {
+            e.dataTransfer.setData('text/plain', e.target.dataset.id);
+            setTimeout(() => {
+                e.target.classList.add('hide');
+            }, 0);
+        }
+
+        function dragOver(e) {
+            e.preventDefault();
+        }
+
+        function dragEnter(e) {
+            e.preventDefault();
+            this.classList.add('hover');
+        }
+
+        function dragLeave() {
+            this.classList.remove('hover');
+        }
+
+        function dragDrop(e) {
+            e.preventDefault();
+            this.classList.remove('hover');
+
+            const id = e.dataTransfer.getData('text/plain');
+            const draggable = document.querySelector(`[data-id="${id}"]`);
+
+            if (draggable) {
+                // Remove estilos de feedback antigos
+                draggable.style.backgroundColor = '';
+                draggable.style.border = '';
+                
+                // Move o item para o novo container
+                draggable.classList.remove('hide');
+                this.appendChild(draggable);
+            }
+        }
+
+        // 2. Verifica os Resultados
+        function checkResults() {
+            let correctCount = 0;
+            score = 0;
+
+            // Verifica se todos os cards foram movidos (opcional, mas bom)
+            if (dragContainer.children.length > 1) { 
+                feedbackElement.style.display = 'block';
+                feedbackElement.classList.remove('correct');
+                feedbackElement.classList.add('incorrect');
+                feedbackElement.innerHTML = `⚠️ **Atenção:** Você precisa arrastar todos os cartões antes de verificar!`;
+                return;
+            }
+
+            // Verifica cada container de destino
+            dropTargets.forEach(target => {
+                const targetType = target.dataset.target; 
+                
+                target.querySelectorAll('.drag-item').forEach(item => {
+                    const itemAnswer = item.dataset.answer;
+                    
+                    // Se a resposta do card for a mesma do container
+                    if (itemAnswer === targetType) {
+                        correctCount++;
+                        item.style.backgroundColor = '#d4edda'; // Fundo verde (Correto)
+                        item.style.border = '1px solid #155724';
+                    } else {
+                        item.style.backgroundColor = '#f8d7da'; // Fundo vermelho (Incorreto)
+                        item.style.border = '1px solid #721c24';
+                    }
+                });
+            });
+
+            score = correctCount;
+
+            // Exibe o feedback final
+            feedbackElement.style.display = 'block';
+            resetButton.style.display = 'block';
+            checkButton.style.display = 'none';
+
+            if (score === totalQuestions) {
+                feedbackElement.classList.remove('incorrect');
+                feedbackElement.classList.add('correct');
+                feedbackElement.innerHTML = `🌟 **PERFEITO!** Você acertou todas as ${totalQuestions} classificações. Sua compreensão sobre as diferenças é excelente.`;
+            } else {
+                feedbackElement.classList.remove('correct');
+                feedbackElement.classList.add('incorrect');
+                feedbackElement.innerHTML = `❌ **Resultado:** Você acertou ${score} de ${totalQuestions} classificações. As respostas corretas estão marcadas em verde.`;
+            }
+        }
+
+
+        // Inicia o jogo quando a página carrega
+        document.addEventListener('DOMContentLoaded', initializeGame);
+    </script>
+    </body>
+</html>
